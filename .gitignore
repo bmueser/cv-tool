@@ -1,0 +1,14 @@
+# Personal: the real CV, its data, earlier versions, and all outputs stay local.
+/inputs/*
+!/inputs/fixtures/
+/outputs/
+HANDOFF.md
+cv-tool-handoff.md
+
+# Local environment
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store
+*.app/
