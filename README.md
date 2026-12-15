@@ -1,4 +1,39 @@
-# CV
+# CV line tool
+
+Adding one line to a carefully laid-out Word CV often pushes everything
+below it onto the wrong page. This tool adds or removes a single entry in
+a `.docx` CV and leaves the rest of the document unchanged:
+
+- **The new entry copies a neighbour's formatting.** It clones the XML of
+  a sibling entry (paragraph style, indents, tab stops, fonts) and swaps
+  in only the text, so it looks like the lines around it.
+- **Everything else stays byte-identical.** After every change, each
+  untouched paragraph is checked against the original as canonical XML.
+  Sections, headers, footers and page geometry are never edited.
+- **Pages stay in place.** Line counts are measured with the font's real
+  character widths, taken from a PDF that Word saved. A change that would
+  add a page, or move a section heading away from its section, is refused
+  rather than squeezed to fit.
+- **Nothing is overwritten.** Previews go to `outputs/`. An approved
+  change is saved as a new file, and the previous version is kept.
+
+It runs offline on macOS, using Python 3.12 and a small AppleScript app.
+It was built around one CV, the author's two-column CV set in Garamond,
+and font metrics are included only for Garamond. Using it on another CV
+means extracting that CV's data first and, for another font, measuring
+it with `operations/07-font-metrics.sh`.
+
+The author's own CV is not in this repository. The tests use made-up CVs
+in `inputs/fixtures/` (rebuild them with `operations/00-make-fixtures.sh`).
+To try it:
+
+    python3.12 -m venv .venv
+    .venv/bin/pip install typer pydantic lxml pyyaml pypdf pillow pytest
+    operations/05-test.sh
+
+The rest of this README is the author's own notes.
+
+---
 
 My CV, and the complete tool that adds and removes its lines without
 moving anything else: the **Add CV Line** app (in the Dock).
