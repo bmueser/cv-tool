@@ -123,5 +123,62 @@ def cv_check(before: Path = typer.Option(..., "--before"), after: Path = typer.O
     raise typer.Exit(check(before, after, echo=typer.echo))
 
 
+# ---- the Typst CV (typst/cv.yml): the same commands, as the app uses them -----------------------
+
+ty = typer.Typer(add_completion=False, help="The same commands for the Typst CV, typst/cv.yml.")
+cv.add_typer(ty, name="typst")
+TY_DATA = ROOT / "typst" / "cv.yml"
+
+
+@ty.command("sections")
+def ty_sections(cv_yml: Path = typer.Option(TY_DATA, "--cv")):
+    """Sections that are lists of lines, one per line."""
+    from .typ import sections
+    typer.echo("\n".join(sections(cv_yml)))
+
+
+@ty.command("entries")
+def ty_entries(section: str = typer.Argument(...), cv_yml: Path = typer.Option(TY_DATA, "--cv")):
+    """A section's entries, one per line: text | date, with its first note after a dash."""
+    from .typ import entries
+    typer.echo("\n".join(entries(cv_yml, section)))
+
+
+@ty.command("suggest")
+def ty_suggest(what: str = typer.Argument(...), date: str = typer.Option(..., "--date"),
+               cv_yml: Path = typer.Option(TY_DATA, "--cv"), section: str = typer.Option(None, "--section")):
+    """Suggest a section, a place by date and the line's wording; writes nothing."""
+    from .suggest import suggest_in
+    from .typ import all_lines
+    r = suggest_in(all_lines(cv_yml), what, date, section=section)
+    typer.echo(f"section: {r['section']}\nafter: {r['after']}\n"
+               f"after-line: {r['after_line'] or '(top of the section)'}\ntext: {r['text']}")
+
+
+@ty.command("add")
+def ty_add(cv_yml: Path = typer.Option(TY_DATA, "--cv"), section: str = typer.Option(..., "--section"),
+           after: int = typer.Option(..., "--after", help="the entry number the line follows; 0 puts it at the top"),
+           text: str = typer.Option(..., "--text", help="text | date; | note adds a note to the line above; "
+                                    "**group**, *heading*"),
+           out: Path = typer.Option(None, "--out", help="ignored: the Typst CV's files go to outputs/typst/"),
+           preview: bool = typer.Option(False, "--preview", help="write outputs/typst/.preview/ only"),
+           approve: bool = typer.Option(False, "--approve", help="change cv.yml (the earlier one goes to "
+                                        "typst/.earlier/) and remake outputs/typst/cv.pdf")):
+    """Add one entry to the Typst CV."""
+    from .typ import add
+    add(cv_yml, section, after, text, preview=preview, approve=approve, echo=typer.echo)
+
+
+@ty.command("remove")
+def ty_remove(cv_yml: Path = typer.Option(TY_DATA, "--cv"), section: str = typer.Option(..., "--section"),
+              line: int = typer.Option(..., "--line", help="the entry's number in the section, from 1"),
+              count: int = typer.Option(None, "--count", help="ignored: an entry goes with its notes"),
+              out: Path = typer.Option(None, "--out", help="ignored"),
+              preview: bool = typer.Option(False, "--preview"), approve: bool = typer.Option(False, "--approve")):
+    """Take one entry (with the notes under it) out of the Typst CV."""
+    from .typ import remove
+    remove(cv_yml, section, line, preview=preview, approve=approve, echo=typer.echo)
+
+
 if __name__ == "__main__":
     cv()

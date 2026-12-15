@@ -69,14 +69,24 @@ In Finder, ⌘⇧. shows hidden folders.
 
 ## The app
 
-Add a line: what it is, when (or **Other** for undated work, which goes
-under Works in progress), the suggested place, a preview, **Approve**.
-Remove a line: **More… → Remove a line**. Every step has **Back**.
-Approve puts the new CV in `inputs/`, named for the day, and moves the one
-it replaces to `inputs/.earlier/`. Nothing is deleted.
+Since 15 December 2026 the app works on the **Typst CV**, `typst/cv.yml`.
+The Word CV in `inputs/` is left as it was.
 
-The app needs nothing outside this folder (no Claude, no internet): just
-this folder and macOS. LibreOffice is optional (page counts).
+Add a line: what it is, when (or **Other** for undated work, which goes
+under Works in progress), the suggested place, a preview (**See the PDF**),
+**Approve**. Remove a line: **More… → Remove a line** (a line goes with the
+indented lines under it). Every step has **Back**. In the line, ` | `
+separates the text from the date, and a line starting with `|` is indented
+under the line above. Approve saves the change in `typst/cv.yml`, keeps the
+earlier `cv.yml` in `typst/.earlier/`, and remakes `outputs/typst/cv.pdf`.
+Nothing is deleted.
+
+The app needs nothing online (no Claude, no internet): this folder, macOS
+and Typst (`brew install typst`). The same commands by hand:
+`operations/run.sh typst sections|entries|suggest|add|remove`.
+
+The Word commands below (`operations/run.sh add`, `remove`, …) still work
+on the Word CV.
 
 ## By hand
 

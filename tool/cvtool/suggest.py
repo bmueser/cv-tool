@@ -66,9 +66,14 @@ def _words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in STOP}
 
 
-def rank_sections(cv_yml: Path, description: str) -> list[str]:
-    titles = sections(cv_yml)
+def word_lines(cv_yml: Path) -> dict[str, list[str]]:
+    """The Word CV's data as {section title: its lines as the form shows them}."""
     _, data = _load(cv_yml)
+    return {t: [shown(e["text"]) for e in _section(data, t)["entries"]] for t in sections(cv_yml)}
+
+
+def rank(secs: dict[str, list[str]], description: str) -> list[str]:
+    """Section titles, the likeliest home for `description` first."""
     said = _words(description)
 
     def score(title: str) -> float:
@@ -76,11 +81,15 @@ def rank_sections(cv_yml: Path, description: str) -> list[str]:
         for says, titled in KINDS:
             if re.search(says, description, re.I) and re.search(titled, title, re.I):
                 s += 10
-        lines = " ".join(e["text"] for e in _section(data, title)["entries"])
+        lines = " ".join(secs[title])
         s += len(said & _words(lines)) / (1 + len(_words(lines)) ** 0.25)
         return s
 
-    return sorted(titles, key=lambda t: -score(t))
+    return sorted(secs, key=lambda t: -score(t))
+
+
+def rank_sections(cv_yml: Path, description: str) -> list[str]:
+    return rank(word_lines(cv_yml), description)
 
 
 def place(lines: list[str], new: tuple[int, int]) -> int:
@@ -111,19 +120,23 @@ def compose(neighbour: str, what: str, date: str) -> str:
 
 
 def suggest(cv_yml: Path, what: str, date: str, section: str | None = None) -> dict:
+    return suggest_in(word_lines(cv_yml), what, date, section)
+
+
+def suggest_in(secs: dict[str, list[str]], what: str, date: str, section: str | None = None) -> dict:
+    """The suggestion for sections given as {title: lines} (Word data or the Typst cv.yml)."""
     said = what.strip()  # the whole description chooses the section; a "Course:" label is not part of the line
     what = re.sub(r"^\s*(course|class|article|book|chapter|talk|lecture|grant|award|fellowship)\s*:\s*", "", said, flags=re.I)
     if not what:
         raise SystemExit("Say what it is")
     if not date.strip() or date.strip().lower() == "other":
-        return in_progress(cv_yml, what)
+        return in_progress_in(secs, what)
     new = when(date)
     if new is None:
         raise SystemExit(f"No year in {date!r}; write it like Summer 2027, March 2027 or 2027, or choose Other")
-    ranked = rank_sections(cv_yml, said)
+    ranked = rank(secs, said)
     section = section or ranked[0]
-    _, data = _load(cv_yml)
-    lines = [shown(e["text"]) for e in _section(data, section)["entries"]]
+    lines = secs[section]
     after = place(lines, new)
     headings = lambda t: re.fullmatch(r"\*{1,3}[^*|]+\*{1,3}\s*", t or "")
     neighbour = ""
@@ -143,10 +156,12 @@ WIP = re.compile(r"works?\s+in\s+progress|in\s+preparation|current\s+projects", 
 
 
 def in_progress(cv_yml: Path, what: str) -> dict:
+    return in_progress_in(word_lines(cv_yml), what)
+
+
+def in_progress_in(secs: dict[str, list[str]], what: str) -> dict:
     """An undated line ("Other"): at the end of the Works in progress group, as a plain title."""
-    _, data = _load(cv_yml)
-    for title in sections(cv_yml):
-        lines = [shown(e["text"]) for e in _section(data, title)["entries"]]
+    for title, lines in secs.items():
         head = next((i for i, t in enumerate(lines) if WIP.search(t) and len(t) < 60), None)
         if head is None:
             continue

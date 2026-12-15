@@ -1,20 +1,21 @@
 -- Add CV Line: say what it is and when; the app suggests the section and the place by date,
 -- and the line in its neighbours' pattern; a preview shows it among its neighbours (and, if you
--- like, on the page in Word) before anything is saved. Every step has Back. Approve makes the
--- previewed version your CV in inputs/, named for today; the earlier one is kept in inputs/.earlier/.
+-- like, as the PDF) before anything is saved. Every step has Back. Approve saves it in the CV,
+-- typst/cv.yml, and remakes outputs/typst/cv.pdf; the earlier cv.yml is kept in typst/.earlier/.
 -- "Other" (no date) puts the line at the end of Works in progress.
 -- More… offers the step-by-step form and Remove a line (with the same preview and Approve).
--- Built into ~/Applications by ../04-make-app.sh, which fills in the CV folder: the tool, and in
--- inputs/ the current CV, cv-data.yml and .earlier/ (the versions it replaced); previews go to outputs/.
+-- Built into ~/Applications by ../04-make-app.sh, which fills in the CV folder. The app works on the
+-- Typst CV (cvtool typst …); the Word CV in inputs/ is left alone. Previews go to outputs/typst/.preview/.
 
 property toolRoot : "__ROOT__"
-property cvFolder : toolRoot & "/inputs"
+property cvFolder : toolRoot & "/typst"
 property outFolder : toolRoot & "/outputs"
-property dataFile : cvFolder & "/cv-data.yml"
+property dataFile : cvFolder & "/cv.yml"
+property pdfFile : outFolder & "/typst/cv.pdf"
 property appTitle : "Add CV Line"
 
 on cv(args)
-	set cmd to "cd " & quoted form of toolRoot & " && export LANG=en_US.UTF-8 PYTHONPATH=tool && .venv/bin/python -m cvtool " & args & " --cv " & quoted form of dataFile & " 2>&1"
+	set cmd to "cd " & quoted form of toolRoot & " && export LANG=en_US.UTF-8 PYTHONPATH=tool && .venv/bin/python -m cvtool typst " & args & " --cv " & quoted form of dataFile & " 2>&1"
 	return do shell script cmd
 end cv
 
@@ -114,7 +115,7 @@ on run
 			end if
 
 		else if stepNo is 4 then
-			-- 4. Preview: the line among its neighbours, and the page in Word if wanted. Nothing is saved yet.
+			-- 4. Preview: the line among its neighbours, and the PDF if wanted. Nothing is saved yet.
 			set shown to false
 			try
 				set shown to paragraphs of cv("add --preview --out " & quoted form of outFolder & " --section " & quoted form of sectionName & " --after " & afterIndex & " --text " & quoted form of newLine)
@@ -133,8 +134,8 @@ on run
 					if p starts with "page: " then set pageNo to ", page " & text 7 thru -1 of p
 				end repeat
 				repeat
-					set choice to button returned of (display dialog "Preview — " & sectionName & pageNo & ":" & return & nearby & return & return & "Nothing changes until you click Approve. Approve makes this your CV, named for today." buttons {"Back", "See the page in Word", "Approve"} default button 3 with title appTitle)
-					if choice is "See the page in Word" then
+					set choice to button returned of (display dialog "Preview — " & sectionName & pageNo & ":" & return & nearby & return & return & "Nothing changes until you click Approve. Approve saves it in your CV and remakes the PDF." buttons {"Back", "See the PDF", "Approve"} default button 3 with title appTitle)
+					if choice is "See the PDF" then
 						do shell script "cd " & quoted form of toolRoot & " && open " & quoted form of previewFile
 					else
 						exit repeat
@@ -211,7 +212,7 @@ on stepByStep(sectionName, afterIndex, newLine)
 				set askText to "The new line. It goes after:" & return & cut(example, 110)
 				set typed to newLine
 			end if
-			set answer to display dialog askText & return & return & "Put  |  between the text and the date column. *word* makes italic, **word** bold." default answer typed buttons {"Back", "Next"} default button 2 with title appTitle
+			set answer to display dialog askText & return & return & "Put  |  between the text and the date. Start with  |  for a line indented under the one above. *word* makes italic, **word** bold." default answer typed buttons {"Back", "Next"} default button 2 with title appTitle
 			if button returned of answer is "Back" then
 				set newLine to text returned of answer
 				set formStep to 2
@@ -241,8 +242,8 @@ on approveLine(sectionName, afterIndex, newLine)
 		return
 	end if
 	set fileName to do shell script "basename " & quoted form of newFile
-	set choice to button returned of (display dialog "Approved. Added to " & sectionName & ":" & return & newLine & return & return & "Your CV is now  " & fileName & return & "in " & cvFolder & return & "The earlier version is kept in its .earlier folder." buttons {"Open in Word", "Done"} default button 2 with title appTitle)
-	if choice is "Open in Word" then do shell script "cd " & quoted form of toolRoot & " && open " & quoted form of newFile
+	set choice to button returned of (display dialog "Approved. Added to " & sectionName & ":" & return & newLine & return & return & "Saved in " & dataFile & return & "The PDF is  " & fileName & "  in " & outFolder & "/typst" & return & "The earlier cv.yml is kept in " & cvFolder & "/.earlier" buttons {"Open the PDF", "Done"} default button 2 with title appTitle)
+	if choice is "Open the PDF" then do shell script "cd " & quoted form of toolRoot & " && open " & quoted form of newFile
 end approveLine
 
 -- Remove a line: section, line (a talk or grant goes with the lines under it), preview, Approve.
@@ -272,7 +273,7 @@ on removeLine()
 				set end of choices to (i as text) & ".  " & cut(item i of entryLines, 110)
 			end repeat
 			if lineNo > (count of choices) then set lineNo to 1
-			set picked to choose from list choices with title appTitle with prompt "Which line should go? A talk or a grant goes together with the lines under it." default items {item lineNo of choices} OK button name "Next" cancel button name "Back"
+			set picked to choose from list choices with title appTitle with prompt "Which line should go? A line goes together with the indented lines under it." default items {item lineNo of choices} OK button name "Next" cancel button name "Back"
 			if picked is false then
 				set formStep to 1
 			else
@@ -304,8 +305,8 @@ on removeLine()
 					if p starts with "lines: " then set lineCount to text 8 thru -1 of p
 				end repeat
 				repeat
-					set choice to button returned of (display dialog "Preview — remove from " & sectionName & pageNo & " (✕):" & return & nearby & return & return & "The pages keep their places: blank lines take up the room. Nothing changes until you click Approve." buttons {"Back", "See the page in Word", "Approve"} default button 3 with title appTitle)
-					if choice is "See the page in Word" then
+					set choice to button returned of (display dialog "Preview — remove from " & sectionName & pageNo & " (✕):" & return & nearby & return & return & "Nothing changes until you click Approve." buttons {"Back", "See the PDF", "Approve"} default button 3 with title appTitle)
+					if choice is "See the PDF" then
 						do shell script "cd " & quoted form of toolRoot & " && open " & quoted form of previewFile
 					else
 						exit repeat
@@ -328,8 +329,8 @@ on removeLine()
 					end repeat
 					if newFile is not "" then
 						set fileName to do shell script "basename " & quoted form of newFile
-						set choice to button returned of (display dialog "Approved. Removed from " & sectionName & "." & return & return & "Your CV is now  " & fileName & return & "in " & cvFolder & return & "The earlier version is kept in its .earlier folder." buttons {"Open in Word", "Done"} default button 2 with title appTitle)
-						if choice is "Open in Word" then do shell script "cd " & quoted form of toolRoot & " && open " & quoted form of newFile
+						set choice to button returned of (display dialog "Approved. Removed from " & sectionName & "." & return & return & "Saved in " & dataFile & return & "The PDF is  " & fileName & "  in " & outFolder & "/typst" & return & "The earlier cv.yml is kept in " & cvFolder & "/.earlier" buttons {"Open the PDF", "Done"} default button 2 with title appTitle)
+						if choice is "Open the PDF" then do shell script "cd " & quoted form of toolRoot & " && open " & quoted form of newFile
 						return true
 					end if
 				end if

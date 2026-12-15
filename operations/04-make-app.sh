@@ -1,10 +1,10 @@
 #!/bin/sh
 # Build the "Add CV Line" app into ~/Applications (or the path given), pointed at this CV folder:
 #   04-make-app.sh [path.app]
-# It reads and writes inputs/ (the current CV, cv-data.yml, .earlier/) and puts previews in outputs/.
+# It edits the Typst CV, typst/cv.yml (earlier copies in typst/.earlier/), and makes outputs/typst/cv.pdf.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-[ -f "$ROOT/inputs/cv-data.yml" ] || { echo "no inputs/cv-data.yml; run: operations/run.sh extract inputs/<your cv>.docx" >&2; exit 1; }
+[ -f "$ROOT/typst/cv.yml" ] || { echo "no typst/cv.yml; run: .venv/bin/python typst/import_word_data.py" >&2; exit 1; }
 SRC="$ROOT/operations/add-line/Add CV Line.applescript"
 APP="${1:-$HOME/Applications/Add CV Line.app}"
 TMP=$(mktemp -t addcvline).applescript

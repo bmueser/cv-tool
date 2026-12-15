@@ -46,7 +46,8 @@
 }
 
 // One item: text on the left, date flush right on its first line, notes indented below.
-#let item(it) = block(breakable: false, {
+#let item(it, m) = block(breakable: false, {
+  m
   let date = it.at("date", default: none)
   if date == none { fmt(it.text) } else {
     grid(columns: (1fr, auto), column-gutter: 1.2em, fmt(it.text), fmt(date))
@@ -61,9 +62,11 @@
   for (i, it) in list.enumerate() {
     let head = "group" in it or "heading" in it
     if i > 0 and (spaced or head) { blank() }
-    if "group" in it { block(sticky: true, strong(fmt(it.group))) }
-    else if "heading" in it { block(sticky: true, emph(fmt(it.heading))) }
-    else { item(it) }
+    // The app marks an entry to learn which page it falls on (typst query "<mark>").
+    let m = if it.at("mark", default: false) { context [#metadata(here().page()) <mark>] }
+    if "group" in it { block(sticky: true, { m; strong(fmt(it.group)) }) }
+    else if "heading" in it { block(sticky: true, { m; emph(fmt(it.heading)) }) }
+    else { item(it, m) }
   }
 }
 

@@ -43,3 +43,19 @@ the tool's Python is `.venv/`, code is `tool/cvtool/`.
   reference. Word cannot be driven by AppleScript here (error -1743): Ben
   saves PDFs from Word himself.
 - After moving this folder, rebuild the app: `operations/04-make-app.sh`.
+
+## The Typst CV (the app's CV since 15 Dec 2026)
+
+- `typst/cv.yml` is the CV as text, `typst/cv.typ` its layout (the Word CV's
+  measurements), `tool/cvtool/typ.py` the app's commands for it
+  (`cvtool typst …`). `outputs/typst/cv.pdf` is made from it.
+- `cv.yml` is changed only by `typst add/remove --approve` (asked for by Ben)
+  or by Ben. Approve copies the earlier one to `typst/.earlier/` first,
+  never over another copy.
+- Edits are made in the file's text, only at the lines of the entry, and
+  the result must read back as exactly the intended change; keep that check.
+- `cv.yml` and `typst/.earlier/` are Ben's CV: never committed. Tests use
+  `typst/example.yml` (made up).
+- Keep the PDF matching Word's: no kerning, Word's line spacing, and a
+  section that starts a page has no rule above it.
+
