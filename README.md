@@ -31,6 +31,21 @@ To try it:
     .venv/bin/pip install typer pydantic lxml pyyaml pypdf pillow pytest
     operations/05-test.sh
 
+### Or: the CV as text, typeset with Typst
+
+`typst/` holds a second way to make the same CV: the CV as a plain YAML file
+(`typst/cv.yml`; a made-up one is `typst/example.yml`) and a layout,
+`typst/cv.typ`, with the Word CV's measurements. [Typst](https://typst.app)
+lays the pages out each time, so adding a line means typing it into the
+file and rebuilding. Nothing needs measuring or checking.
+
+    brew install typst
+    operations/08-typst-pdf.sh typst/example.yml     # -> outputs/typst/cv.pdf
+    .venv/bin/python typst/import_word_data.py       # once: inputs/cv-data.yml -> typst/cv.yml
+
+It uses Word's own Garamond (from inside Microsoft Word) when Word is
+installed.
+
 The rest of this README is the author's own notes.
 
 ---

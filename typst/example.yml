@@ -1,0 +1,68 @@
+# A made-up CV showing every kind of entry. Your own is typst/cv.yml (not in git).
+# *italic*, **bold**, [link text](https://...). An item is a line with an optional date on
+# the right; notes are the indented lines under it. group: is a bold heading inside a
+# section, heading: an italic one. Items appear in the order written here.
+# Put a line in single quotes if it contains ": " or starts with a quote mark or *; write '' for a ' inside.
+
+name: Ada Example, Ph.D.
+sections:
+- title: Contact Information
+  rule: false
+  contact:
+    address:
+    - Department of Examples
+    - Example University
+    - 1 Example Street, Exampleton
+    details:
+    - label: E-mail
+      text: '[ada@example.org](mailto:ada@example.org)'
+    - label: Website
+      text: '[example.org](https://example.org)'
+- title: Research Interests
+  rule: false
+  text: Political theory, the history of examples, and the theory of placeholders.
+- title: Academic Appointments
+  items:
+  - group: Example University
+  - text: Lecturer in Examples
+    date: 2024 – Present
+  - text: Postdoctoral Fellow
+    date: 2021 – 2024
+    notes:
+    - 'Mentor: Prof. B. Sample'
+- title: Education
+  items:
+  - group: Sample University
+  - text: Ph.D., Political Science
+    date: '2021'
+    notes:
+    - 'Dissertation: *An Example of Examples*'
+    - text: 'Advisors: B. Sample, C. Instance'
+      indent: 2
+- title: Publications
+  spaced: true
+  items:
+  - heading: Books
+  - text: '*The Example Book* (Forthcoming, 2027)'
+    notes:
+    - Example University Press
+  - heading: Articles
+  - text: '2025. “[A Placeholder Article](https://example.org/article),” *Journal of Examples* (1)1: 1-20.'
+- title: Teaching Experience
+  items:
+  - group: Example University
+  - text: Introduction to Examples
+    date: Fall 2024, 2025
+  - heading: Teaching Fellow
+  - text: Examples in Theory, Prof. B. Sample
+    date: Spring 2019
+- title: References
+  people:
+  - - B. Sample
+    - Professor of Examples
+    - Sample University
+    - b.sample@example.org
+  - - C. Instance
+    - Professor of Instances
+    - Sample University
+    - c.instance@example.org

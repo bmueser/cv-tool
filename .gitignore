@@ -12,3 +12,6 @@ __pycache__/
 *.pyc
 .DS_Store
 *.app/
+
+# Typst version: your CV text stays local
+/typst/cv.yml
